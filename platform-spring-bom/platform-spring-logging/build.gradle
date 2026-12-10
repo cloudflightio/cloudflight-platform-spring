@@ -1,9 +1,6 @@
 dependencies {
     api(libs.kotlin.logging)
 
-    // required for conditionals in logback
-    runtimeOnly 'org.codehaus.janino:janino'
-
     api('org.slf4j:slf4j-api')
 
     implementation 'org.apache.commons:commons-lang3'
