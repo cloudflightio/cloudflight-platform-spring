@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection
 import org.springframework.context.ApplicationContext
-import org.testcontainers.containers.RabbitMQContainer
+import org.testcontainers.rabbitmq.RabbitMQContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.Duration
@@ -25,7 +25,7 @@ class MessagingContainerTest(
     companion object {
         @ServiceConnection
         @Container
-        val rabbit: RabbitMQContainer = RabbitMQContainer()
+        val rabbit: RabbitMQContainer = RabbitMQContainer("rabbitmq:4-management")
     }
 
     @BeforeEach

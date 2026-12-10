@@ -15,10 +15,53 @@ The platform is based on Spring Boot 4 and requires **Java 21** or newer.
 
 ## Upgrading to Spring Boot 4
 
-This version of the platform is based on Spring Boot 4.1 (Spring Framework 7, Spring Cloud 2025.1, Jackson 3, JUnit 6,
-Hibernate 7). Read the official [Spring Boot 4.0 Migration Guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide)
-and the [Spring Boot 4.1 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.1-Release-Notes)
+This version of the platform is based on Spring Boot 4.2 (Spring Framework 7.1, Spring Cloud 2026.0, Jackson 3, JUnit 6,
+Hibernate 7). Read the official [Spring Boot 4.0 Migration Guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide),
+the [Spring Boot 4.1 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.1-Release-Notes),
+the [Spring Boot 4.2 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes)
+and the [Spring Cloud 2026.0 Release Notes](https://github.com/spring-cloud/spring-cloud-release/wiki/Spring-Cloud-2026.0-Release-Notes)
 first. The following sections only cover what's specific to the platform or what we found most relevant for our projects.
+
+### Upgrading to Spring Boot 4.2
+
+* **Kotlin:** Spring Boot 4.2 manages Kotlin 2.4.21 (`kotlin-stdlib`/`kotlin-reflect`). Applications need a Kotlin compiler
+  of 2.3 or newer (2.4.x recommended); Kotlin 2.2 and older cannot read the new metadata. The platform is built with
+  Kotlin 2.4.21 targeting language/API version 2.3.
+* **RabbitMQ:** AMQP 0.9.1 support moved to `spring-boot-rabbitmq` / `spring-boot-starter-rabbitmq` (package
+  `org.springframework.boot.rabbitmq.autoconfigure`). `spring-boot-starter-amqp` now means generic AMQP 1.0. If your project
+  declares the AMQP starter itself, switch to the RabbitMQ starter. `platform-spring-messaging` already uses the new starter.
+* **Logback:** Logback 1.5.37 removed Janino support (and Logback 1.6.x, which Spring Boot 4.2 manages at 1.6.6, continues that),
+  so `<if condition="...">` in logback configurations no longer works. Use a `<condition>` element followed by a bare `<if>`
+  instead. `<condition>` with `ExpressionPropertyCondition` requires Logback 1.5.24 or newer, e.g.:
+
+  ````xml
+  <condition class="ch.qos.logback.core.boolex.ExpressionPropertyCondition">
+      <expression>isDefined("KUBERNETES_SERVICE_HOST") || isDefined("WEBSITE_SITE_NAME")</expression>
+  </condition>
+  <if>
+      <then>...</then>
+      <else>...</else>
+  </if>
+  ````
+
+  In XML, `&&` must be written as `&amp;&amp;` inside `<expression>`.
+
+  See the [Logback conditional processing docs](https://logback.qos.ch/manual/configuration-conditional.html).
+  The platform no longer ships Janino.
+* **Spring Cloud 2026.0:**
+  * OpenFeign `@SpringQueryMap` now encodes nested objects as nested query parameters.
+  * Spring Cloud Contract and Spring Cloud Bus are no longer part of the release train.
+* **`LongTaskTimer`** is no longer created by default. Set `management.metrics.observations.include-active-long-task-timer=true` to restore it.
+* **RestTemplate / `TestRestTemplate`** support is deprecated. Prefer `RestClient` / `RestTestClient`.
+* **Changed defaults:**
+  * `X-Forwarded-Prefix` is ignored by default.
+  * Tomcat relative redirects are enabled.
+  * Forwarded header settings moved to `server.request.header.forwarded.*`.
+* **Buildpacks:** set `BP_SPRING_CLOUD_BINDINGS_DISABLED=true`.
+* **Azure:** spring-cloud-azure 7.5.0 is officially compatible only with Spring Boot 4.0.0–4.1.2. Its compatibility verifier
+  does not recognise Spring Boot 4.2; support arrives in 7.6.0. Projects using `platform-spring-cloud-storage-azure` on
+  Spring Boot 4.2 will likely need `spring.cloud.azure.compatibility-verifier.enabled=false` until the platform moves to
+  spring-cloud-azure 7.6.0.
 
 ### Java 21
 
@@ -464,7 +507,7 @@ dependencies {
 }
 ```
 
-The [CachingAutoConfiguration](platform-spring-bom/src/main/kotlin/io/cloudflight/platform/spring/autoconfigure/CachingAutoConfiguration.kt)
+The [CachingAutoConfiguration](platform-spring-bom/platform-spring-caching/src/main/kotlin/io/cloudflight/platform/spring/caching/autoconfigure/CachingAutoConfiguration.kt)
 then registers a CacheErrorHandler that evicts keys when they can't be serialized.
 It also creates a default RedisCacheConfiguration that supports cache properties like `timeToLive`, `keyPrefix`
 and `isUseKeyPrefix`.
@@ -477,7 +520,7 @@ It will create a default RedisTemplate with a JSON de/serializer if it cannot fi
 
 If you have the `spring-session-core` and `spring-session-data-redis` dependencies on the classpath of
 your `WebApplication`,
-the [SessionAutoConfiguration](platform-spring-bom/src/main/kotlin/io/cloudflight/platform/spring/autoconfigure/SessionAutoConfiguration.kt)
+the [SessionAutoConfiguration](platform-spring-bom/platform-spring-caching/src/main/kotlin/io/cloudflight/platform/spring/caching/autoconfigure/SessionAutoConfiguration.kt)
 will automatically configure a RedisSessionRepository for you if you haven't already defined one. In the same manner it
 will create a SafeRedisSessionSerializer that warns you of non-deserializable sessions.
 

@@ -11,7 +11,8 @@ dependencies {
     testImplementation 'org.awaitility:awaitility'
 
     api 'org.springframework.amqp:spring-rabbit'
-    implementation 'org.springframework.boot:spring-boot-starter-amqp'
+    // Boot 4.2: RabbitMQ (AMQP 0.9.1) support moved to spring-boot-rabbitmq; spring-boot-starter-amqp is now generic AMQP 1.0
+    implementation 'org.springframework.boot:spring-boot-starter-rabbitmq'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     testImplementation 'org.springframework.boot:spring-boot-test-autoconfigure'
 

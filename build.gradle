@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
 }
@@ -8,8 +11,8 @@ autoConfigure {
         vendorName.set("Cloudflight")
     }
     kotlin {
-        // Spring Framework 7 / Boot 4 requires Kotlin >= 2.2
-        kotlinVersion.set("2.2.21")
+        // must match the Kotlin version managed by Spring Boot 4.2 (2.4.21); compiler language/api version is lowered to 2.3 below for consumer compatibility
+        kotlinVersion.set("2.4.21")
     }
 }
 
@@ -26,6 +29,18 @@ allprojects { p ->
         all {
             exclude group: 'junit'
             exclude group: 'org.junit.vintage'
+        }
+    }
+
+    // Compile with Kotlin language/API version 2.3 (compiler is 2.4.21) so that applications still on
+    // Kotlin 2.3 can consume the platform artifacts. Registered in afterEvaluate so it runs after the
+    // autoconfigure plugin, which sets language/api version from autoConfigure.kotlin.kotlinVersion.
+    p.afterEvaluate {
+        p.tasks.withType(KotlinCompile).configureEach {
+            compilerOptions {
+                languageVersion.set(KotlinVersion.KOTLIN_2_3)
+                apiVersion.set(KotlinVersion.KOTLIN_2_3)
+            }
         }
     }
 

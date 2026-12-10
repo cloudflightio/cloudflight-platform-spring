@@ -9,7 +9,11 @@
 
     <!-- KUBERNETES_SERVICE_HOST env variable is set in every k8s env -->
     <!-- WEBSITE_SITE_NAME env variable is set in every Azure App Service env -->
-    <if condition='isDefined("KUBERNETES_SERVICE_HOST") || isDefined("WEBSITE_SITE_NAME")'>
+    <!-- Janino-free conditional (Logback >= 1.5.24), see https://logback.qos.ch/manual/configuration-conditional.html -->
+    <condition class="ch.qos.logback.core.boolex.ExpressionPropertyCondition">
+        <expression>isDefined("KUBERNETES_SERVICE_HOST") || isDefined("WEBSITE_SITE_NAME")</expression>
+    </condition>
+    <if>
         <then>
             <include resource="io/cloudflight/platform/spring/logging/clf-json-appender.xml"/>
 
