@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
-import org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration
+import org.springframework.boot.rabbitmq.autoconfigure.RabbitAutoConfiguration
 import org.springframework.context.annotation.Bean
 import tools.jackson.databind.json.JsonMapper
 
